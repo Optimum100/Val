@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>For My Queen 👑</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800&family=Poppins:wght@300;400&display=swap" rel="stylesheet">
+
+<style>
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Poppins', sans-serif;
+  color: #fff;
+}
+
+/* Background image */
+.bg {
+  position: fixed;
+  inset: 0;
+  background: url("./her.jpg") center/cover no-repeat;
+  filter: blur(1.5px) brightness(0.8);
+  transform: scale(1.03);
+  z-index: -2;
+  transition: filter 1.5s ease;
+}
+
+/* Reveal after YES */
+.bg.reveal {
+  filter: blur(0px) brightness(0.95);
+}
+
+/* Overlay */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(255,105,135,0.35),
+    rgba(0,0,0,0.75)
+  );
+  z-index: -1;
+}
+
+/* Layout */
+.container {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column; /* allow card to move */
+  justify-content: center;
+  padding: 20px;
+}
+
+.card {
+  width: 100%;
+  max-width: 720px;
+  background: rgba(255,255,255,0.14);
+  backdrop-filter: blur(20px);
+  border-radius: 30px;
+  padding: clamp(25px, 5vw, 55px);
+  text-align: center;
+  box-shadow: 0 30px 80px rgba(0,0,0,0.45);
+  animation: fadeUp 1.8s ease;
+  transition: all 1.5s ease;
+}
+
+/* Card fade & reposition after YES */
+.card.fade {
+  background: rgba(255,255,255,0.08);
+}
+.card.after-yes {
+  margin-top: auto;
+  margin-bottom: 6vh;
+  padding: clamp(20px, 4vw, 35px);
+  transform: scale(0.95);
+}
+
+h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2.2rem, 6vw, 3.5rem);
+  margin-bottom: 10px;
+}
+
+h2 {
+  font-weight: 300;
+  font-size: clamp(1.1rem, 4vw, 1.6rem);
+  margin-bottom: 25px;
+}
+
+p {
+  font-size: clamp(1rem, 3.8vw, 1.15rem);
+  line-height: 1.8;
+  margin-bottom: 35px;
+}
+
+.buttons {
+  display: flex;
+  gap: 18px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+button {
+  padding: 16px 36px;
+  font-size: 1.05rem;
+  border-radius: 50px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.yes {
+  background: #fff;
+  color: #ff4d6d;
+  font-weight: 600;
+}
+
+.yes:hover {
+  transform: scale(1.1);
+}
+
+.no {
+  background: transparent;
+  color: #fff;
+  border: 2px solid #fff;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(40px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+canvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="bg"></div>
+<div class="overlay"></div>
+
+<audio id="music" src="./song.mp3" preload="auto"></audio>
+
+<div class="container">
+  <div class="card" id="card">
+    <h1>My Queen 👑</h1>
+    <h2>There’s something my heart needs to ask…</h2>
+
+    <p>
+      You are my peace, my happiness, my answered prayer.
+      Loving you feels natural, effortless, and right.
+    </p>
+
+    <h2>Will you be my Valentine? 💌</h2>
+
+    <div class="buttons">
+      <button class="yes" onclick="sayYes()">Yes, my love ❤️</button>
+      <button class="no" onclick="sayNo()">No 😒</button>
+    </div>
+  </div>
+</div>
+
+<canvas id="fx"></canvas>
+
+<script>
+const canvas = document.getElementById("fx");
+const ctx = canvas.getContext("2d");
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener("resize", resize);
+
+let particles = [];
+
+function sayYes() {
+  const music = document.getElementById("music");
+  music.volume = 0.8;
+  music.play().catch(() => {});
+
+  const bg = document.querySelector(".bg");
+  const card = document.getElementById("card");
+
+  bg.classList.add("reveal");
+  card.classList.add("fade", "after-yes");
+
+  launchFireworks();
+
+  card.innerHTML = `
+    <h1>I LOVE YOU SO MUCH 💝</h1>
+    <p>
+      You feel like home in human form.
+      <br><br>
+      Thank you for choosing me, my Queen.
+      This Valentine’s Day is ours.
+    </p>
+    <h2>February 14 is ours 💖</h2>
+  `;
+}
+
+function sayNo() {
+  alert("This button is decorative 😌❤️");
+}
+
+function launchFireworks() {
+  for (let i = 0; i < 220; i++) {
+    particles.push({
+      x: canvas.width / 2,
+      y: canvas.height / 2,
+      r: Math.random() * 5 + 2,
+      vx: (Math.random() - 0.5) * 10,
+      vy: (Math.random() - 0.5) * 10,
+      life: 120,
+      color: `hsl(${Math.random()*360},100%,70%)`
+    });
+  }
+}
+
+function animate() {
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  particles.forEach((p,i) => {
+    p.x += p.vx;
+    p.y += p.vy;
+    p.life--;
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fill();
+    if (p.life <= 0) particles.splice(i,1);
+  });
+  requestAnimationFrame(animate);
+}
+animate();
+</script>
+
+</body>
+</html>
